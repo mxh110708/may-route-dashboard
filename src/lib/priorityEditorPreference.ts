@@ -11,6 +11,20 @@ export function parsePriorityEditorGroups(value: unknown): Record<string, string
   return Object.fromEntries(entries);
 }
 
+/** Recover a replaced sole profile only when all orphaned choices agree.
+ * Existing profiles keep independent choices; ambiguous history is never guessed.
+ */
+export function recoverPriorityEditorGroup(
+  saved: Record<string, string>, profileId: string | null,
+  profileIds: readonly string[], groups: readonly { tag: string }[],
+): Record<string, string> {
+  if (!profileId || Object.hasOwn(saved, profileId) || profileIds.length !== 1 || profileIds[0] !== profileId) return saved;
+  const choices = new Set(Object.entries(saved).filter(([id]) => !profileIds.includes(id)).map(([, group]) => group));
+  const [group] = choices;
+  if (choices.size !== 1 || !groups.some(item => item.tag === group)) return saved;
+  return Object.fromEntries([...Object.entries(saved), [profileId, group]]);
+}
+
 export function priorityEditorGroup(
   groups: readonly { tag: string }[],
   remembered: string | undefined,

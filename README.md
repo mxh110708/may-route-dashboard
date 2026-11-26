@@ -6,7 +6,7 @@ May Route 的内嵌管理界面，展示概览、代理组、连接、日志、�
 
 ## 配套与范围
 
-本仓库作为 [desktop](https://github.com/mxh110708/may-route-desktop) 的 `dashboard/` 子模块固定提交。当前产品文档基线为 May Route 1.14.2-may.26。最终用户只安装 desktop 发行包，不需要另外启动 Vite 或单独安装本仓库。
+本仓库作为 [desktop](https://github.com/mxh110708/may-route-desktop) 的 `dashboard/` 子模块固定提交。当前产品文档基线为 May Route 1.14.4-may.2。最终用户只安装 desktop 发行包，不需要另外启动 Vite 或单独安装本仓库。
 
 本界面支持简体中文与英文。概览中的规则／全局／直连是路由选择，系统代理／TUN 是流量接管；实际监测组和编辑下拉分别处理。完整功能与诊断以 desktop 文档和后端状态为准，UI 显示不改变服务端权限或配置来源身份。
 

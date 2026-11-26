@@ -1,9 +1,29 @@
 import { describe, expect, it } from "vitest";
-import { parsePriorityEditorGroups, priorityEditorGroup } from "./priorityEditorPreference";
+import { parsePriorityEditorGroups, priorityEditorGroup, recoverPriorityEditorGroup } from "./priorityEditorPreference";
 
 const groups = [{ tag: "West" }, { tag: "Europe" }];
 
 describe("priority editor preference", () => {
+  it("recovers the unambiguous choice of removed imports for the sole replacement", () => {
+    const saved = { old1: "West", old2: "West", old3: "West" };
+    const recovered = recoverPriorityEditorGroup(saved, "replacement", ["replacement"], groups);
+    expect(recovered).toEqual({ ...saved, replacement: "West" });
+    expect(saved).not.toHaveProperty("replacement");
+    expect(priorityEditorGroup(groups, recovered.replacement, "Europe")).toBe("West");
+    expect(recoverPriorityEditorGroup(recovered, "replacement", ["replacement"], groups)).toBe(recovered);
+  });
+
+  it("never guesses between old choices, crosses existing profiles, or overwrites a choice", () => {
+    for (const [saved, id, ids, currentGroups] of [
+      [{ old1: "West", old2: "Europe" }, "new", ["new"], groups],
+      [{ old: "Removed" }, "new", ["new"], groups],
+      [{ other: "West" }, "new", ["other", "new"], groups],
+      [{ old: "West", new: "Europe" }, "new", ["new"], groups],
+      [{ old: "West" }, null, [], groups],
+      [{ old: "West" }, "new", ["new"], []],
+      [{}, "new", ["new"], groups],
+    ] as const) expect(recoverPriorityEditorGroup(saved, id, ids, currentGroups)).toBe(saved);
+  });
   it("prefers the last viewed group over the last policy save and current monitor", () => {
     expect(priorityEditorGroup(groups, "West", "Europe", [{ group: "Europe" }])).toBe("West");
     expect(priorityEditorGroup(groups, "Europe", "West", [{ group: "West" }])).toBe("Europe");

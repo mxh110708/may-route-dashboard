@@ -96,7 +96,7 @@ export interface DesktopProfilesState {
   selectedId: string | null;
   profiles: DesktopProfile[];
   captureMode: DesktopCaptureMode;
-  windowsProxyHealth?: "inactive" | "unsupported" | "healthy" | "confirming" | "repairing" | "foreign" | "suspended" | "unknown";
+  windowsProxyHealth?: "inactive" | "unsupported" | "healthy" | "confirming" | "repairing" | "retrying" | "unknown";
 }
 
 export interface DesktopServer {

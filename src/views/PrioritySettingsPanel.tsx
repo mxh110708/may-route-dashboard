@@ -51,14 +51,12 @@ export function PrioritySettingsPanel({ host }: { host: DesktopHost }) {
   const editingGroup = useRef<{ profileId: string | null; group: string } | null>(null);
   const cancelDrag = () => { dragActive.current = false; setDragging(null); setDropTarget(null); dragTarget.current = null; setDragOffset(0); };
   const accept = (value: DesktopPriorityState) => {
-    let remembered: string | undefined;
-    if (editingGroup.current?.profileId === value.profileId) remembered = editingGroup.current.group;
-    else if (value.profileId) {
-      const stored = storedEditorGroups();
-      if (Object.hasOwn(stored, value.profileId)) remembered = stored[value.profileId];
-    }
+    const stored = storedEditorGroups();
+    const current = editingGroup.current?.profileId === value.profileId ? editingGroup.current.group : undefined;
+    const remembered = value.groups.some(group => group.tag === current) ? current
+      : value.profileId && Object.hasOwn(stored, value.profileId) ? stored[value.profileId] : undefined;
     const group = priorityEditorGroup(value.groups, remembered, value.settings.group, value.activeGroups);
-    editingGroup.current = { profileId: value.profileId, group };
+    if (group || editingGroup.current?.profileId !== value.profileId) editingGroup.current = { profileId: value.profileId, group };
     const next = priorityDraftForGroup(value.settings, group);
     setView(value); setBase(value); setDraft(next); setCustom(next.order.length > 0);
   };
