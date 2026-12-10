@@ -95,6 +95,21 @@ export function PrioritySettingsPanel({ host }: { host: DesktopHost }) {
     if (value === null) delete limits[draft.group]; else Object.defineProperty(limits, draft.group, { value, enumerable: true, configurable: true, writable: true });
     change({ groupLatencyCeilings: limits });
   };
+  const setEnabled = async (enabled: boolean) => {
+    if (!base || conflict || mutating.current || enabled === base.settings.enabled) return;
+    generation.current++; mutating.current = true; setBusy(true); setError(""); setMessage("");
+    try {
+      // Persist just the switch against the acknowledged policy. Unsaved editor
+      // fields may be incomplete and must neither block this action nor be saved.
+      const value = await api.prioritySave!({ ...base.settings, enabled }, base.revision, base.profileId);
+      accept(value);
+      if (dirty && draft && value.profileId === base.profileId && JSON.stringify(value.groups) === JSON.stringify(base.groups)) {
+        setDraft({ ...draft, enabled: value.settings.enabled }); setCustom(custom);
+      }
+      setMessage(t(enabled ? "Automatic failover enabled and saved." : "Automatic failover disabled and saved."));
+    } catch (reason) { setError(String(reason)); }
+    finally { mutating.current = false; setBusy(false); }
+  };
   const save = async () => {
     if (!draft || !base || validation || conflict) return;
     generation.current++; mutating.current = true; setBusy(true); setError("");
@@ -120,8 +135,8 @@ export function PrioritySettingsPanel({ host }: { host: DesktopHost }) {
     {!draft || !view || !base ? <p>正在读取策略配置…</p> : <>
       <div className={`nav-list ${styles.group}`}>
         <div className={styles.row}>
-          <div className={styles.rowLabel}>启用自动故障切换<p>入口故障时切换备用，首选稳定恢复后切回。</p></div>
-          <Switch label="启用自动故障切换" value={draft.enabled} disabled={busy} onChange={enabled => change({ enabled })} />
+          <div className={styles.rowLabel}>启用自动故障切换<p>入口故障时切换备用，首选稳定恢复后切回。</p><p>{t("This switch saves and applies immediately, and is remembered after restart.")}</p></div>
+          <Switch label="启用自动故障切换" value={view.settings.enabled} disabled={busy || conflict} onChange={enabled => void setEnabled(enabled)} />
         </div>
         <div className={styles.row} aria-live="polite"><span className={styles.muted}>运行状态</span><span className={styles.state} data-tone={status!.tone}>{status!.label}</span></div>
         {view.usageAware ? <>

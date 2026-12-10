@@ -8,6 +8,9 @@ export type Language = (typeof LANGUAGES)[number]["value"];
 // English uses the message key directly. Only Simplified Chinese needs a catalog.
 export const TRANSLATIONS = {
   "Initializing monitoring": "正在初始化监测",
+  "Automatic failover enabled and saved.": "自动故障切换已启用并保存。",
+  "Automatic failover disabled and saved.": "自动故障切换已关闭并保存。",
+  "This switch saves and applies immediately, and is remembered after restart.": "开关立即保存并应用，重启应用后保持。",
   "Entry policies saved. Monitoring is initializing and will continue automatically.": "各入口策略已保存，正在初始化监测，完成后自动继续。",
   "Initializing monitoring. Active entry groups will be read automatically when ready.": "正在初始化监测，完成后自动读取实际使用的入口组。",
   "Current update connection: Direct (no proxy configured)": "当前更新连接：直连（尚未设置代理）",
