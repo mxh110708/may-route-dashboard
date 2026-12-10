@@ -1,6 +1,6 @@
 # Dashboard 配套开发
 
-Dashboard 是 desktop 的固定子模块，不拥有独立的 Windows 安装／更新通道。文档以产品 1.14.4-may.4 为基线。
+Dashboard 是 desktop 的固定子模块，不拥有独立的 Windows 安装／更新通道。文档以产品 1.14.8-may.1 为基线。
 
 ## 环境和命令
 
