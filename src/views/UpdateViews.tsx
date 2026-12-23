@@ -4,7 +4,6 @@ import { formatBytes } from "../api/format";
 import type {
   DesktopHost,
   DesktopUpdateInfo,
-  DesktopUpdateInstallResult,
   DesktopUpdatesState,
 } from "../app/desktop";
 import { showError } from "../app/errorStore";
@@ -146,19 +145,15 @@ export function UpdateDialog(props: {
 }) {
   const host = props.host;
   const { t } = useI18n();
-  const [elevationReason, setElevationReason] = useState<
-    Exclude<DesktopUpdateInstallResult, "started" | "cancelled"> | null
-  >(null);
-  const [elevating, setElevating] = useState(false);
   const [requesting, setRequesting] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const info = props.info;
-  const busy = props.state.downloading || props.state.installing || elevating || requesting;
+  const busy = props.state.downloading || props.state.installing || requesting;
   const progressIndeterminate = props.state.installing || props.state.downloadProgress <= 0;
   const downloadProgress = Math.round(props.state.downloadProgress * 100);
 
   const close = () => {
-    if (props.state.installing || elevating || cancelling || props.state.cancelling) return;
+    if (props.state.installing || cancelling || props.state.cancelling) return;
     if (!busy) return closeUpdateDialog();
     setCancelling(true);
     void host.updates.cancelDownload().catch(showError).finally(() => setCancelling(false));
@@ -168,57 +163,9 @@ export function UpdateDialog(props: {
     setRequesting(true);
     void host.updates
       .downloadAndInstall()
-      .then((result) => {
-        if (result !== "started" && result !== "cancelled") {
-          setElevationReason(result);
-        }
-      })
       .catch(showError)
       .finally(() => setRequesting(false));
   };
-
-  const installWithElevation = () => {
-    setElevating(true);
-    void host.updates
-      .installWithElevation()
-      .then((launched) => {
-        if (!launched) {
-          setElevationReason(null);
-        }
-      })
-      .catch(showError)
-      .finally(() => setElevating(false));
-  };
-
-  if (elevationReason !== null) {
-    const signerMismatch = elevationReason === "signer-mismatch";
-    return (
-      <Dialog
-        onClose={() => {
-          if (!elevating) {
-            setElevationReason(null);
-          }
-        }}
-      >
-        <h3>{t(signerMismatch ? "Signature mismatch" : "Not a newer version")}</h3>
-        <p className="dialog-message">
-          {t(
-            signerMismatch
-              ? "The new version is signed differently from the current application. Do you want to continue installing?"
-              : "This installer is not newer than the current application. Do you want to continue installing?",
-          )}
-        </p>
-        <div className="row-actions dialog-actions">
-          <Button disabled={elevating} onClick={() => setElevationReason(null)}>
-            {t("Cancel")}
-          </Button>
-          <Button variant="danger" disabled={elevating} onClick={installWithElevation}>
-            {t("Continue")}
-          </Button>
-        </div>
-      </Dialog>
-    );
-  }
 
   return (
     <Dialog onClose={close} className={styles.updateDialog}>
@@ -259,7 +206,7 @@ export function UpdateDialog(props: {
           {t("View Release")}
         </Button>
         <span className={styles.actionsSpacer} />
-        <Button disabled={props.state.installing || elevating || cancelling || props.state.cancelling} onClick={close}>
+        <Button disabled={props.state.installing || cancelling || props.state.cancelling} onClick={close}>
           {t(cancelling || props.state.cancelling ? "Cancelling..." : busy ? "Cancel Download" : "Cancel")}
         </Button>
         <Button variant="primary" disabled={busy} onClick={install}>

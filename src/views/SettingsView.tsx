@@ -13,7 +13,7 @@ import { formatBytes } from "../api/format";
 import { useStream } from "../api/stream";
 import { navigate, useApi, type AccentPreference, type ThemePreference } from "../app/context";
 import { useDesktopHost, useLocalDesktopHost } from "../app/desktop";
-import type { DesktopHost, DesktopSettingsState, DesktopUpdatesState, DesktopUpdateTrack } from "../app/desktop";
+import type { DesktopHost, DesktopSettingsState, DesktopUpdatesState } from "../app/desktop";
 import {
   loadDisableDeprecatedWarnings,
   saveDisableDeprecatedWarnings,
@@ -334,11 +334,6 @@ function UpdateSettingsSection({ host }: { host: DesktopHost }) {
   const { t } = useI18n();
   const updates = useUpdatesState(host);
   const [noUpdatesVisible, setNoUpdatesVisible] = useState(false);
-  const [githubTokenVisible, setGitHubTokenVisible] = useState(false);
-  const [githubToken, setGitHubToken] = useState("");
-  const [githubTokenLoading, setGitHubTokenLoading] = useState(false);
-  const [githubTokenSaving, setGitHubTokenSaving] = useState(false);
-
   if (updates === null || !updates.supported) {
     return null;
   }
@@ -356,57 +351,10 @@ function UpdateSettingsSection({ host }: { host: DesktopHost }) {
       .catch(showError);
   };
 
-  const editGitHubToken = () => {
-    setGitHubToken("");
-    setGitHubTokenVisible(true);
-    setGitHubTokenLoading(true);
-    host.updates
-      .getGitHubToken()
-      .then(setGitHubToken)
-      .catch((error) => {
-        setGitHubTokenVisible(false);
-        showError(error);
-      })
-      .finally(() => setGitHubTokenLoading(false));
-  };
-
-  const saveGitHubToken = () => {
-    setGitHubTokenSaving(true);
-    host.updates
-      .setGitHubToken(githubToken)
-      .then(() => setGitHubTokenVisible(false))
-      .catch(showError)
-      .finally(() => setGitHubTokenSaving(false));
-  };
-
-  const githubTokenBusy = githubTokenLoading || githubTokenSaving;
-
   return (
     <div>
       <div className="list-section-title">{t("Update")}</div>
       <div className={styles.settingsList}>
-        {updates.trackSelectable && (
-          <div className="settings-row">
-            <span className="settings-row-label">{t("Update Track")}</span>
-            <Select<DesktopUpdateTrack>
-              inline
-              options={[
-                { value: "stable", label: t("Stable") },
-                { value: "beta", label: t("Beta") },
-              ]}
-              value={updates.track}
-              onChange={(track) => {
-                void host.updates.setTrack(track).catch(showError);
-              }}
-            />
-          </div>
-        )}
-        {updates.githubTokenSupported && (
-          <button type="button" className="settings-row" onClick={editGitHubToken}>
-            <span className="settings-row-label">{t("GitHub Token")}</span>
-            <Icon name="keyboard_arrow_right" size={14} />
-          </button>
-        )}
         <div className="settings-row">
           <span className="settings-row-label">{t("Automatic Update Check")}</span>
           <button
@@ -448,41 +396,6 @@ function UpdateSettingsSection({ host }: { host: DesktopHost }) {
           <div className="row-actions dialog-actions">
             <Button variant="primary" onClick={() => setNoUpdatesVisible(false)}>
               {t("Ok")}
-            </Button>
-          </div>
-        </Dialog>
-      )}
-      {updates.githubTokenSupported && githubTokenVisible && (
-        <Dialog
-          onClose={() => {
-            if (!githubTokenBusy) {
-              setGitHubTokenVisible(false);
-            }
-          }}
-        >
-          <h3>{t("GitHub Token")}</h3>
-          {githubTokenLoading ? (
-            <Spinner />
-          ) : (
-            <Field label={t("GitHub Token")}>
-              <SecretInput
-                value={githubToken}
-                placeholder={t("Get higher GitHub API rate limits")}
-                disabled={githubTokenSaving}
-                onChange={setGitHubToken}
-              />
-            </Field>
-          )}
-          <div className="row-actions dialog-actions">
-            <Button disabled={githubTokenBusy} onClick={() => setGitHubTokenVisible(false)}>
-              {t("Cancel")}
-            </Button>
-            <Button
-              variant="primary"
-              disabled={githubTokenBusy}
-              onClick={saveGitHubToken}
-            >
-              {t("Save")}
             </Button>
           </div>
         </Dialog>

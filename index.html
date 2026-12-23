@@ -16,7 +16,7 @@
       (function () {
         var dark = false;
         try {
-          var stored = localStorage.getItem("sing-box-dashboard.theme");
+          var stored = localStorage.getItem("may-route-dashboard.theme");
           dark =
             stored === "dark" ||
             (stored !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
@@ -25,7 +25,7 @@
       })();
       (function () {
         try {
-          var accent = localStorage.getItem("sing-box-dashboard.accent");
+          var accent = localStorage.getItem("may-route-dashboard.accent");
           if (!accent) {
             return;
           }
@@ -50,7 +50,7 @@
       (function () {
         var lang = "en";
         try {
-          var stored = localStorage.getItem("sing-box-dashboard.language");
+          var stored = localStorage.getItem("may-route-dashboard.language");
           var known = ["en", "zh-Hans", "zh-Hant", "fa", "ru"];
           if (known.indexOf(stored) !== -1) {
             lang = stored;

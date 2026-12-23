@@ -165,8 +165,7 @@ export interface DesktopReportArchive {
 
 export type DesktopSpeedMode = "disabled" | "enabled" | "unified";
 
-export type DesktopUpdateTrack = "stable" | "beta";
-export type DesktopUpdateInstallResult = "started" | "cancelled" | "signer-mismatch" | "not-newer";
+export type DesktopUpdateInstallResult = "started" | "cancelled";
 
 export interface DesktopUpdateInfo {
   versionName: string;
@@ -179,9 +178,6 @@ export interface DesktopUpdateInfo {
 
 export interface DesktopUpdatesState {
   supported: boolean;
-  githubTokenSupported: boolean;
-  trackSelectable: boolean;
-  track: DesktopUpdateTrack;
   checkUpdateEnabled: boolean;
   proxyAddress: string;
   prompted: boolean;
@@ -405,13 +401,9 @@ export interface DesktopHost {
   updates: {
     state(): Promise<DesktopUpdatesState>;
     check(): Promise<DesktopUpdateInfo | null>;
-    getGitHubToken(): Promise<string>;
-    setGitHubToken(value: string): Promise<void>;
     setProxyAddress(value: string): Promise<string>;
     downloadAndInstall(): Promise<DesktopUpdateInstallResult>;
     cancelDownload(): Promise<boolean>;
-    installWithElevation(): Promise<boolean>;
-    setTrack(track: DesktopUpdateTrack): Promise<void>;
     setCheckUpdateEnabled(value: boolean): Promise<void>;
     setPrompted(): Promise<void>;
     markShown(): Promise<void>;

@@ -52,7 +52,7 @@ export interface TerminalConfig {
 }
 
 const TERMINAL_CONFIG_KEY = "terminal-config";
-export const TERMINAL_CONFIG_EVENT = "sing-box-dashboard:terminal-config";
+export const TERMINAL_CONFIG_EVENT = "may-route-dashboard:terminal-config";
 
 export const DEFAULT_TERMINAL_FONT_SIZE = 13;
 

@@ -28,7 +28,7 @@ class MemoryStorage {
   }
 }
 
-const STORAGE_KEY = "sing-box-dashboard.servers";
+const STORAGE_KEY = "may-route-dashboard.servers";
 const LEGACY_STORAGE_KEY = "sing-box-dashboard.server";
 
 beforeEach(() => {
@@ -75,15 +75,14 @@ describe("loadServersState", () => {
     expect(state.servers[0]).toEqual({ id: "a", name: "", secret: "", url: "10.0.0.1:9090" });
   });
 
-  it("migrates the legacy single-server entry and removes it", () => {
-    localStorage.setItem(LEGACY_STORAGE_KEY, JSON.stringify({ url: "http://old.example", secret: "s" }));
-    const state = loadServersState();
-    expect(state.servers).toHaveLength(1);
-    expect(state.servers[0].url).toBe("old.example");
-    expect(state.servers[0].secret).toBe("s");
-    expect(state.activeId).toBe(state.servers[0].id);
-    expect(localStorage.getItem(LEGACY_STORAGE_KEY)).toBeNull();
-    expect(localStorage.getItem(STORAGE_KEY)).not.toBeNull();
+  it("does not import, modify or clear another dashboard's credentials", () => {
+    const previous = JSON.stringify({ url: "http://old.example", secret: "synthetic" });
+    localStorage.setItem(LEGACY_STORAGE_KEY, previous);
+    localStorage.setItem("sing-box-dashboard.servers", previous);
+    expect(loadServersState()).toEqual({ servers: [], activeId: null });
+    expect(localStorage.getItem(LEGACY_STORAGE_KEY)).toBe(previous);
+    expect(localStorage.getItem("sing-box-dashboard.servers")).toBe(previous);
+    expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
   });
 });
 

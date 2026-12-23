@@ -1,4 +1,4 @@
-import { loadStoredJson, removeStoredValue, saveStoredJson } from "../lib/storage";
+import { loadStoredJson, saveStoredJson } from "../lib/storage";
 
 export interface Server {
   id: string;
@@ -13,7 +13,6 @@ export interface ServersState {
 }
 
 const STORAGE_KEY = "servers";
-const LEGACY_STORAGE_KEY = "server";
 
 export function createServerId(): string {
   if (typeof crypto.randomUUID === "function") {
@@ -45,21 +44,6 @@ export function serverDisplayName(server: Server): string {
   }
 }
 
-function migrateLegacy(): ServersState | null {
-  const parsed = loadStoredJson(LEGACY_STORAGE_KEY) as { url?: string; secret?: string } | null;
-  removeStoredValue(LEGACY_STORAGE_KEY);
-  if (!parsed || typeof parsed.url !== "string" || parsed.url === "") {
-    return null;
-  }
-  const server: Server = {
-    id: createServerId(),
-    name: "",
-    url: normalizeServerUrl(parsed.url),
-    secret: typeof parsed.secret === "string" ? parsed.secret : "",
-  };
-  return { servers: [server], activeId: server.id };
-}
-
 export function loadServersState(): ServersState {
   const parsed = loadStoredJson(STORAGE_KEY) as Partial<ServersState> | null;
   if (parsed) {
@@ -82,11 +66,6 @@ export function loadServersState(): ServersState {
         ? parsed.activeId
         : (normalized[0]?.id ?? null);
     return { servers: normalized, activeId };
-  }
-  const migrated = migrateLegacy();
-  if (migrated) {
-    saveServersState(migrated);
-    return migrated;
   }
   return { servers: [], activeId: null };
 }

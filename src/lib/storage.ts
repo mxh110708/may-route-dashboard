@@ -1,4 +1,4 @@
-const BROWSER_STORAGE_PREFIX = "sing-box-dashboard.";
+const BROWSER_STORAGE_PREFIX = "may-route-dashboard.";
 
 export interface PreferenceStorage {
   get(name: string): unknown;
